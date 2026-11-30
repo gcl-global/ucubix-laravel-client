@@ -38,6 +38,10 @@ use Ucubix\PhpClient\Dto\Product;
  * @method static PaginatedResponse getFranchises(int $page = 1, int $perPage = 15, ?string $sort = null)
  * @method static UcubixClient setMaxRetryOnRateLimit(int $max)
  * @method static int getMaxRetryOnRateLimit()
+ * @method static UcubixClient setMaxRateLimitWait(?int $seconds)
+ * @method static ?int getMaxRateLimitWait()
+ * @method static UcubixClient setRequestsPerMinute(int $rpm)
+ * @method static int getRequestsPerMinute()
  * @method static ?int getRateLimitRemaining()
  * @method static ?int getRateLimitLimit()
  *

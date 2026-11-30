@@ -60,4 +60,32 @@ class ServiceProviderTest extends TestCase
 
         $this->assertSame(5, $this->app->make(UcubixClient::class)->getMaxRetryOnRateLimit());
     }
+
+    public function test_rate_limit_wait_and_rpm_defaults(): void
+    {
+        $this->assertSame(20, Ucubix::getMaxRateLimitWait());
+        $this->assertSame(PHP_INT_MAX, Ucubix::getRequestsPerMinute());
+    }
+
+    public function test_rate_limit_config_accepts_env_strings(): void
+    {
+        // env() yields strings; these must not TypeError under strict_types
+        $this->app['config']->set('ucubix.max_retry_on_rate_limit', '5');
+        $this->app['config']->set('ucubix.requests_per_minute', '120');
+        $this->app['config']->set('ucubix.max_rate_limit_wait', '30');
+        $this->app->forgetInstance(UcubixClient::class);
+
+        $client = $this->app->make(UcubixClient::class);
+        $this->assertSame(5, $client->getMaxRetryOnRateLimit());
+        $this->assertSame(120, $client->getRequestsPerMinute());
+        $this->assertSame(30, $client->getMaxRateLimitWait());
+    }
+
+    public function test_max_rate_limit_wait_null_disables_cap(): void
+    {
+        $this->app['config']->set('ucubix.max_rate_limit_wait', null);
+        $this->app->forgetInstance(UcubixClient::class);
+
+        $this->assertNull($this->app->make(UcubixClient::class)->getMaxRateLimitWait());
+    }
 }

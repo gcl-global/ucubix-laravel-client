@@ -29,6 +29,8 @@ This creates `config/ucubix.php`. All settings are configurable via environment 
 UCUBIX_API_KEY=your-api-key
 UCUBIX_BASE_URL=https://ucubix.com/api/v1/
 UCUBIX_MAX_RETRY=3
+UCUBIX_REQUESTS_PER_MINUTE=100
+UCUBIX_MAX_RATE_LIMIT_WAIT=20
 ```
 
 | Key | Env Variable | Default | Description |
@@ -36,6 +38,8 @@ UCUBIX_MAX_RETRY=3
 | `api_key` | `UCUBIX_API_KEY` | `''` | Bearer token for API authentication |
 | `base_url` | `UCUBIX_BASE_URL` | `https://ucubix.com/api/v1/` | API base URL |
 | `max_retry_on_rate_limit` | `UCUBIX_MAX_RETRY` | `3` | Max retries on 429 responses |
+| `requests_per_minute` | `UCUBIX_REQUESTS_PER_MINUTE` | `0` | Client-side throttle (`0` disables) |
+| `max_rate_limit_wait` | `UCUBIX_MAX_RATE_LIMIT_WAIT` | `20` | Max total seconds a request may wait on rate limits before throwing `RateLimitException` (`null` = no cap) |
 
 ## Quick Start
 
@@ -154,6 +158,10 @@ The `Ucubix` facade proxies all methods directly to `UcubixClient`. All DTOs ext
 | `Ucubix::getRateLimitLimit()` | `?int` | Server-reported limit |
 | `Ucubix::setMaxRetryOnRateLimit(max)` | `UcubixClient` | Set max 429 retries |
 | `Ucubix::getMaxRetryOnRateLimit()` | `int` | Get max 429 retries |
+| `Ucubix::setMaxRateLimitWait(seconds)` | `UcubixClient` | Set max total rate-limit wait (`null` = no cap) |
+| `Ucubix::getMaxRateLimitWait()` | `?int` | Get max total rate-limit wait |
+| `Ucubix::setRequestsPerMinute(rpm)` | `UcubixClient` | Set client-side throttle (`0` disables) |
+| `Ucubix::getRequestsPerMinute()` | `int` | Get client-side throttle |
 
 ## Pagination
 
@@ -190,7 +198,7 @@ try {
     // 422 — validation failed
     echo $e->field;
 } catch (RateLimitException $e) {
-    // 429 — all retries exhausted
+    // 429 — retries exhausted, or waiting would exceed max_rate_limit_wait
     echo $e->retryAfter;
 } catch (ApiException $e) {
     // All other API errors
@@ -205,7 +213,9 @@ The underlying PHP client has a dual-layer rate limiting system:
 1. **Client-side sliding window** — proactive throttling (default: 100 req/min)
 2. **Server-side 429 retry** — reactive, respects `Retry-After` header (default: 3 retries)
 
-The `UCUBIX_MAX_RETRY` config controls the retry count. The sliding window adapts automatically if the server reports a higher limit.
+The `UCUBIX_MAX_RETRY` config controls the retry count and `UCUBIX_REQUESTS_PER_MINUTE` the sliding window size. The sliding window adapts automatically if the server reports a higher limit.
+
+`UCUBIX_MAX_RATE_LIMIT_WAIT` (default `20`) caps the total time one request may spend waiting, across both layers. If the next wait would go over it, `RateLimitException` is thrown immediately instead of sleeping. Set `UCUBIX_MAX_RATE_LIMIT_WAIT=null` to always wait.
 
 For full rate limiting documentation, see [ucubix/php-client](https://github.com/a2zwebltd/ucubix-php-client#rate-limiting).
 

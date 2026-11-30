@@ -12,7 +12,7 @@
     ],
     "require": {
         "php": "^8.2",
-        "ucubix/php-client": "^1.0",
+        "ucubix/php-client": "^1.1",
         "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
         "spatie/laravel-data": "^4.0"
     },

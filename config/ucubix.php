@@ -32,4 +32,26 @@ return [
     */
     'max_retry_on_rate_limit' => env('UCUBIX_MAX_RETRY', 3),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Requests Per Minute
+    |--------------------------------------------------------------------------
+    |
+    | Client-side sliding window throttle. Set to 0 to disable.
+    |
+    */
+    'requests_per_minute' => env('UCUBIX_REQUESTS_PER_MINUTE'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Max Rate Limit Wait
+    |--------------------------------------------------------------------------
+    |
+    | Max total seconds a request may wait (client-side throttle + 429
+    | Retry-After sleeps). If the next wait would exceed it, a
+    | RateLimitException is thrown immediately. Set to null for no cap.
+    |
+    */
+    'max_rate_limit_wait' => env('UCUBIX_MAX_RATE_LIMIT_WAIT', 20),
+
 ];

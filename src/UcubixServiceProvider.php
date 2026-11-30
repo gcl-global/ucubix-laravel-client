@@ -21,7 +21,12 @@ class UcubixServiceProvider extends ServiceProvider
                 baseUrl: $config['base_url'],
             );
 
-            $client->setMaxRetryOnRateLimit($config['max_retry_on_rate_limit'] ?? 3);
+            $maxWait = $config['max_rate_limit_wait'] ?? null;
+
+            $client
+                ->setMaxRetryOnRateLimit((int) ($config['max_retry_on_rate_limit'] ?? 3))
+                ->setRequestsPerMinute((int) ($config['requests_per_minute'] ?? 0))
+                ->setMaxRateLimitWait($maxWait === null ? null : (int) $maxWait);
 
             return $client;
         });
